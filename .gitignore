@@ -1,0 +1,28 @@
+# The working tree may contain only the reviewed text paths below.
+*
+!/.gitignore
+!/README.md
+!/docs/
+!/docs/*.md
+!/lg_auto_input/
+!/lg_auto_input/*.py
+!/simulation/
+!/simulation/*.c
+!/simulation/*.h
+!/tests/
+!/tests/*.py
+# Defense in depth if the source patterns above are expanded.
+**/__pycache__/
+**/.DS_Store
+**/.env*
+**/*.bin
+**/*.aeon
+**/*.rom
+**/*.hex
+**/*.private
+**/*.readback
+**/*.log
+**/*.asm
+**/*.pseudo.c
+**/SHA256SUMS
+**/restore-original
