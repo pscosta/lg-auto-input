@@ -2,13 +2,26 @@
 
 Automatic source selection for one LG Ultra HD monitor with the `27UD58P` firmware family and firmware code `03.04` reported over DDC/CI.
 
-The monitor runs the selection logic itself. Once installed, it needs no app, driver, background service or extra hardware on the connected computers. In physical tests with two Macs, disconnecting the active HDMI cable switched the picture to the other Mac in either direction without opening the input menu.
+The monitor runs the switching logic itself. The connected computers need no app, driver, background service or extra hardware.
 
-This repository contains the offline patch builder, a small AEON R2 interpreter and tests. It has no hardware access. The original and modified firmware, device backups, recovery tools and live programmer stay private.
+## What I actually changed
+
+The LG already knew when I plugged in a cable. I changed what happened next.
+
+1. **Backed up the firmware over HDMI.** My Mac reached the monitor’s MStar programming interface through HDMI’s Display Data Channel (DDC). I read the 1 MiB flash twice and confirmed both copies matched.
+2. **Traced the input menu.** I unpacked the firmware and used Ghidra to find the routine LG calls when you select an input.
+3. **Redirected two function calls.** One detects new connections and sustained signal loss. The other checks the chosen port and lets LG’s own routine switch inputs without waiting for a button press.
+4. **Tested and flashed the patch.** I emulated the changes, checked all 13 checksums and wrote only three 4 KiB sectors. The full readback matched the build exactly. Only **459 bytes** differed from stock.
+
+With two Macs connected, unplugging the active HDMI cable brought up the other Mac’s picture automatically in both directions.
+
+[How the patch works](docs/design.md) · [Test methods and results](docs/verification.md)
 
 ## Run the tests
 
-Use Python 3.9 or later and a C11 compiler such as Clang or GCC. The Python code uses only the standard library. Run these commands from the repository root with no monitor connected if you like.
+This repository contains the offline patch builder, a small AEON R2 interpreter and tests. It has no hardware access. Firmware images, device backups, recovery tools and the live programmer stay private.
+
+Use Python 3.9 or later and a C11 compiler such as Clang or GCC. The Python code uses only the standard library. Run these commands from the repository root. No monitor is required.
 
 ```sh
 python3 -m unittest discover -s tests -v
@@ -25,8 +38,6 @@ The simulator executes the generated routines with a model of the surrounding LG
 - Once the search is exhausted, LG's normal standby behavior takes over.
 
 Cable presence and valid video are separate signals. A computer waking on an already connected cable can leave the presence signal unchanged. The policy runs while the main firmware is awake. Physical tests used macOS over HDMI. Linux, Windows and DisplayPort compatibility remain unverified.
-
-[Read how HDMI carried the update and how the patch works](docs/design.md) · [See the test methods and results](docs/verification.md)
 
 ## Reproduce the build privately
 
